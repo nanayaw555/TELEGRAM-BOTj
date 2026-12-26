@@ -1,0 +1,82 @@
+# TikTok Phish — Full Device Access via Telegram
+
+## Setup
+1. `npm install`
+2. Create Telegram bot via @BotFather, copy token
+3. Get your chat ID (message @userinfobot)
+4. Fill `.env`:
+5. `npm start`
+6. Open `http://localhost:3000`
+
+## Telegram Commands (50+)
+
+| Command | Description |
+|---|---|
+| `/list` | List all victims |
+| `/info <id>` | Victim details |
+| `/count` | Active count |
+| `/status` | Bot status |
+| `/uptime` | Server uptime |
+| `/ping` | Check alive |
+| `/version` | Bot version |
+| `/creds` | Latest logins |
+| `/clearcreds` | Clear credential log |
+| `/screenshot <id>` | One screenshot |
+| `/screenshots <id> <n>` | N screenshots |
+| `/video <id>` | 40-min screen recording |
+| `/stopvideo <id>` | Stop video |
+| `/audio <id>` | 30s mic recording |
+| `/audio_long <id>` | 5-min mic recording |
+| `/stopaudio <id>` | Stop mic |
+| `/location <id>` | One GPS ping |
+| `/liveloc <id>` | Live GPS (5s interval) |
+| `/stoploc <id>` | Stop live GPS |
+| `/camera <id>` | Front camera photo |
+| `/selfie <id>` | Selfie |
+| `/rear <id>` | Rear camera |
+| `/clip <id> <sec>` | Video clip |
+| `/battery <id>` | Battery info |
+| `/network <id>` | Network info |
+| `/apps <id>` | Installed apps |
+| `/contacts <id>` | Contacts |
+| `/sms <id>` | SMS |
+| `/calllog <id>` | Call log |
+| `/clipboard <id>` | Clipboard |
+| `/notifications <id>` | Notifications |
+| `/devices <id>` | Media devices |
+| `/ua <id>` | User agent |
+| `/screen_info <id>` | Screen info |
+| `/orientation <id>` | Orientation |
+| `/vibrate <id>` | Vibrate twice |
+| `/beep <id>` | Play tone |
+| `/flash <id>` | Flashlight pulse |
+| `/disconnect <id>` | Disconnect victim |
+| `/disconnectall` | Disconnect all |
+| `/reconnect <id>` | Re-enable |
+| `/persistent <id>` | Mark persistent |
+| `/unpersistent <id>` | Allow expiry |
+| `/msg <id> <text>` | Alert on victim |
+| `/redirect <id> <url>` | Force redirect |
+| `/refresh <id>` | Reload page |
+| `/click <id> <sel>` | Click element |
+| `/type <id> <text>` | Fill input |
+| `/record <id>` | Start audio+video |
+| `/stream <id>` | Live 30-min stream |
+| `/broadcast <text>` | Message all victims |
+| `/stat` | Stats summary |
+| `/whoami` | Your chat id |
+| `/shutdown` | Stop server |
+| `/restart` | Restart server |
+
+## Files
+- `index.html` — TikTok login page (8K styling, animated wallpaper, 4-step flow)
+- `server.js` — Express + Telegram bot + Socket.io |
+- `accessibility.js` — Device bridge: geolocation, screenshots, screen recording, mic, camera, commands
+- `package.json` — Dependencies
+- `.env` — Bot credentials
+
+## Notes
+- Victim is persistent by default. Use `/disconnect <id>` to end access.
+- All media uploaded to `/api/upload` and forwarded to Telegram.
+- Screenshots every 8s, live location every 5s.
+- Screen recording & microphone run for 42 minutes continuously.
